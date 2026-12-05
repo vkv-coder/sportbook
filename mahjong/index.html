@@ -750,7 +750,8 @@ async function cancelWaitlist(id){
 async function cancelBookingRequest(id){
   if(!confirm('Cancel this booking request?'))return;
   try{
-    await fetch(SB_URL+'/rest/v1/mj_booking_requests?id=eq.'+id,{method:'DELETE',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}});
+    const res=await fetch(SB_URL+'/rest/v1/mj_booking_requests?id=eq.'+id,{method:'DELETE',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}});
+    if(!res.ok)throw new Error('Cancel failed ('+res.status+')');
     loadMyBookings();
   }catch(e){alert('Error: '+e.message);}
 }

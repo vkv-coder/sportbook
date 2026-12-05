@@ -1071,7 +1071,8 @@ async function loadSlotsAdmin(){
 async function deleteSlot(slotId){
   if(!confirm('Delete this slot?'))return;
   try{
-    await fetch(`${SB_URL}/rest/v1/mj_slots?id=eq.${slotId}`,{method:'DELETE',headers:clubSessionHeaders()});
+    const res=await fetch(`${SB_URL}/rest/v1/mj_slots?id=eq.${slotId}`,{method:'DELETE',headers:clubSessionHeaders()});
+    if(!res.ok)throw new Error('Delete failed ('+res.status+')');
     allSlots=await sb(`mj_slots?club_id=eq.${club.id}&is_active=eq.true&select=*&order=start_time.asc`);
     loadSlotsAdmin();
   }catch(e){alert('Error: '+e.message);}
@@ -1157,7 +1158,8 @@ async function loadVenueEvents(){
 async function deleteVenueEvent(id){
   if(!confirm('Delete this venue event?'))return;
   try{
-    await fetch(`${SB_URL}/rest/v1/mj_venue_events?id=eq.${id}`,{method:'DELETE',headers:clubSessionHeaders()});
+    const res=await fetch(`${SB_URL}/rest/v1/mj_venue_events?id=eq.${id}`,{method:'DELETE',headers:clubSessionHeaders()});
+    if(!res.ok)throw new Error('Delete failed ('+res.status+')');
     loadVenueEvents();
   }catch(e){alert('Error: '+e.message);}
 }
