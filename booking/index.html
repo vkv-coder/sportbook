@@ -317,7 +317,8 @@ function setupDates() {
 
 // ── ZONES ──
 async function loadZones() {
-  const { data } = await sb.from('sz_zones').select('*').eq('is_active',true);
+  const { data, error } = await sb.from('sz_zones').select('*').eq('is_active',true);
+  if (error) { renderZones(true); return; }
   state.zones = data||[];
   renderZones();
 }
@@ -329,8 +330,9 @@ function filterSport(sport, el) {
   renderZones();
 }
 
-function renderZones() {
+function renderZones(failed) {
   const list = document.getElementById('zoneList');
+  if (failed) { list.innerHTML='<div class="empty"><div class="empty-icon">⚠️</div>Could not load venues — please try again</div>'; return; }
   let zones = state.zones;
   if (state.selectedSport!=='all') zones = zones.filter(z=>z.sports&&z.sports.includes(state.selectedSport));
   if (!zones.length) { list.innerHTML='<div class="empty"><div class="empty-icon">🏟️</div>No venues found</div>'; return; }

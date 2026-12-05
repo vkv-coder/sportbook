@@ -1286,7 +1286,7 @@ async function showTablePopup(tableNo, slotLabel, date, playerIds, category, cou
             +'</div>';
         });
         html += '</div>';
-      }catch(e){}
+      }catch(e){html += '<div style="font-size:12px;color:var(--red);">Could not load player details — please try again.</div>';}
     }
   }
   for(var e=count;e<4;e++){
