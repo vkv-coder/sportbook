@@ -521,7 +521,8 @@ async function submitScores(){
   showMsg('entry-msg','Submitting...','info');
   try{
     // Delete any existing entries for this room
-    await fetch(SB_URL+'/rest/v1/mj_score_entries?room_id=eq.'+currentRoom.id,{method:'DELETE',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}});
+    const delRes=await fetch(SB_URL+'/rest/v1/mj_score_entries?room_id=eq.'+currentRoom.id,{method:'DELETE',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}});
+    if(!delRes.ok)throw new Error('Could not clear old score entries ('+delRes.status+').');
     // Insert new entries
     const entryCategory = currentRoom.playing_category||'beginner';
     for(const s of scores){
