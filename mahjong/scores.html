@@ -217,10 +217,24 @@ window.addEventListener('DOMContentLoaded', async()=>{
     window.location.href='/select-game.html?role=player&expired=1';return;
   }
   player=JSON.parse(saved);
+  if(await blockIfClubPaused())return;
   document.getElementById('header-sub').textContent=player.name;
   document.getElementById('create-date').value=new Date().toISOString().split('T')[0];
   loadRooms();
 });
+
+// Same commercial-terms gate as mahjong/index.html - see comment there.
+async function blockIfClubPaused(){
+  try{
+    var mems=await sb('rpc/mj_members_by_player','POST',{p_player_id:player.id,p_status:'approved'});
+    var ids=mems.map(function(m){return m.club_id;});
+    if(!ids.length)return false;
+    var paused=await sb('mj_clubs?id=in.('+ids.join(',')+')&status=eq.paused&select=club_name');
+    if(!paused.length)return false;
+    document.body.innerHTML='<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#EAF4EA;font-family:Inter,sans-serif;"><div style="background:#fff;border:1px solid #D7E8DA;border-radius:16px;padding:32px 24px;max-width:380px;width:100%;text-align:center;"><div style="font-size:40px;margin-bottom:12px;">⏸️</div><div style="font-family:\'Noto Serif Display\',serif;font-size:18px;color:#1B4D2E;margin-bottom:10px;">Free usage period over</div><div style="font-size:13px;color:#5B6B5B;line-height:1.6;margin-bottom:20px;">Please contact club administrator to resume login.</div><button onclick="localStorage.removeItem(\'sp_member\');localStorage.removeItem(\'sp_session_token\');window.location.href=\'/select-game.html?role=player\';" style="padding:11px 22px;border:none;border-radius:8px;background:#2E9E60;color:#0f0e17;font-weight:700;font-size:13px;cursor:pointer;font-family:Inter,sans-serif;">Logout</button></div></div>';
+    return true;
+  }catch(e){return false;}
+}
 
 // X-Session-Token (2026-09-15 security fix): every write is now
 // verified server-side against this token via sp_current_member_id(),
